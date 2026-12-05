@@ -602,7 +602,7 @@ if selected_tab=="Overview":
     {
         "latitude": [38.752945, 38.742738, 38.759216],
         "longitude": [-121.241526, -121.284156, -121.256444],
-        "label": ["Miners Ravine", "Saugstad park", "Confluence"],
+        "label": ["Miners Ravine", "Saugstad park", "Secret Ravine"],
         "fill": [
             "green" if miners_status == "Healthy" else "red",
             "green" if dry_status == "Healthy" else "red",
