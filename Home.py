@@ -62,11 +62,12 @@ with st.container(border=True,width="content"):
 if os.path.exists("salmon_creek.mp4"):
     st.subheader("🐟  Chinook Salmon are here! Spotted on Nov 15th 2026 swimming upstream by Saugstead park. Welcome Home!!")
     v1, v2, v3 = st.columns([3, 2, 3])
-    with v2:
+    with v1:
         st.video("salmon_creek.mp4")
-
-    st.write("""               
+    with v3:
+            st.write("""               
 :orange[The life of the Salmon]: 
+
 It all begins when the salmon returns from its ocean paradise,
 
 Starved for food, but thirsty for destiny.
@@ -94,6 +95,9 @@ Links in the chain of life, traveling through treacherous paths for continuum,
 Only then can life go on.
 
 - Jayan B""")
+        
+
+
 st.header("About the Dry Creek Watershed")
 col1,col2=st.columns(2)
 
