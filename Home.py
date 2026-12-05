@@ -65,7 +65,9 @@ if os.path.exists("salmon_creek.mp4"):
     with v2:
         st.video("salmon_creek.mp4")
 
-    st.expander(label="The life of the Salmon: 
+    st.expander(label="""
+                
+    The life of the Salmon: 
     It all begins when the salmon returns from its ocean paradise,
 Starved for food, but thirsty for destiny.
 Never looking back, no matter what beasts face it,
@@ -81,7 +83,7 @@ And the fish migrate on through the promised rivers.
 Links in the chain of life, traveling through treacherous paths for continuum,
 Only then can life go on.
 
-- Jayan B",expanded=True)
+- Jayan B""",expanded=True)
 st.header("About the Dry Creek Watershed")
 col1,col2=st.columns(2)
 
