@@ -12,7 +12,7 @@ st.html(
     <p style="font-size: 30px; font-weight: bold; margin-bottom: 4px;">
         Adopted by <a href="https://www.drycreekconservancy.org/projects-resources/">Dry Creek Conservancy</a> as a community resource
         <br>
-        <span style="font-size: 20px;">Featured at Roseville Salmon homecoming weekend November 1st</span>
+        <span style="font-size: 20px;">Featured at Roseville Salmon homecoming event</span>
     </p>
     """
 )
