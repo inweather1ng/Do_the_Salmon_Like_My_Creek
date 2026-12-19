@@ -1009,6 +1009,8 @@ Thresholds:
 
 Why it matters: High turbidity blocks sunlight needed by aquatic plants and can clog fish gills or smother benthic macroinvertebrate habitats.
 
+Turbidity can also be benificial in moderation as salmon use storm-related higher turbidity events to migrate upstream while avoiding predators.
+
 Thresholds:
 
 🟩 Clear / Base Flow: < 10 NTU
