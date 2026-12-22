@@ -745,10 +745,10 @@ elif selected_tab=="Parameter deep dive":
                      
                      )
     fig.update_layout(
-            yaxis_range=[10,30],
+            yaxis_range=[0,30],
             xaxis=dict(tickformat="%m/%d/%Y"),
             shapes=[
-                dict(xref="paper",yref="y",x0=0,x1=1,y0=10,y1=13,fillcolor="#005500",opacity=0.5,layer="below",line_width=0),
+                dict(xref="paper",yref="y",x0=0,x1=1,y0=0,y1=13,fillcolor="#005500",opacity=0.5,layer="below",line_width=0),
                 dict(xref="paper",yref="y",x0=0,x1=1,y0=13,y1=14,fillcolor="#00AA00",opacity=0.5,layer="below",line_width=0),
                 dict(xref="paper",yref="y",x0=0,x1=1,y0=14,y1=16,fillcolor="#00DE00",opacity=0.5,layer="below",line_width=0),
                 dict(xref="paper",yref="y",x0=0,x1=1,y0=16,y1=18,fillcolor="#00FF00",opacity=0.5,layer="below",line_width=0),
@@ -826,12 +826,12 @@ Thresholds:
 
         )
     fig4.update_layout(
-    yaxis_range=[4,11],
+    yaxis_range=[4,14],
     xaxis=dict(tickformat="%m/%d/%Y"),
     shapes=[
             dict(xref="paper",yref="y",x0=0,x1=1,y0=4,y1=5,fillcolor="red",opacity=0.5,layer="below",line_width=0),
             dict(xref="paper",yref="y",x0=0,x1=1,y0=5,y1=7,fillcolor="yellow",opacity=0.5,layer="below",line_width=0),
-            dict(xref="paper",yref="y",x0=0,x1=1,y0=7,y1=11,fillcolor="green",opacity=0.5,layer="below",line_width=0)
+            dict(xref="paper",yref="y",x0=0,x1=1,y0=7,y1=14,fillcolor="green",opacity=0.5,layer="below",line_width=0)
 
         ]
         )
@@ -1084,11 +1084,11 @@ elif selected_tab=="Comparative analysis":
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
     if len(param)==2:
         if param=="DO":
-            ax.set_ylim(5,11)
-            ax1.set_ylim(5,11)
+            ax.set_ylim(5,14)
+            ax1.set_ylim(5,14)
             ax.axhspan(5,6,color="red")
             ax.axhspan(6,7,color="yellow")
-            ax.axhspan(7,11,color="green")
+            ax.axhspan(7,14,color="green")
 
         else:
             ax.set_ylim(3,9)
@@ -1108,9 +1108,9 @@ elif selected_tab=="Comparative analysis":
         ax.axhspan(10,50,color="yellow")
         
     elif param=="Water Temp":
-        ax.set_ylim(10,30)
-        ax1.set_ylim(10,30)
-        ax.axhspan(10,18,color="green")
+        ax.set_ylim(0,30)
+        ax1.set_ylim(0,30)
+        ax.axhspan(0,18,color="green")
         ax.axhspan(18,30,color="red")
     
     ax1.xaxis.set_major_formatter(mdates.DateFormatter("%b %d"))
