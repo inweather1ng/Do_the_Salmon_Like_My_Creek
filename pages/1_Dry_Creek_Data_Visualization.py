@@ -1,12 +1,16 @@
 import matplotlib.dates as mdates
 import matplotlib
 import pandas as pd
-from datetime import datetime,timezone
+from datetime import datetime,timezone,timedelta
 from zoneinfo import ZoneInfo
 import streamlit.components.v1 as components
 import streamlit as st
 import matplotlib.pyplot as plt
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 import io
+
+import csv
 from reportlab.lib.pagesizes import letter
 from reportlab.platypus import Image, SimpleDocTemplate, Spacer, Paragraph, Table,TableStyle
 from reportlab.lib import colors
@@ -45,6 +49,65 @@ st.markdown(
 """,
     unsafe_allow_html=True,
 )
+CDEC_STATION_ID = "LCN"  # Lincoln (Placer Co., CAL FIRE RAWS via CA DWR CDEC) — 8.9 mi N of Dry Creek
+CDEC_LAT, CDEC_LON = 38.882000, -121.272000
+def fetch_cdec_24h():
+        """Fetch last 24 hours of hourly weather from CA DWR CDEC station LCN (no API key required)."""
+    now_pt = datetime.now(ZoneInfo("America/Los_Angeles"))
+    start_date = (now_pt - timedelta(days=2)).strftime("%Y-%m-%d")
+    end_date = (now_pt + timedelta(days=1)).strftime("%Y-%m-%d")
+    params = urlencode({
+        "Stations": CDEC_STATION_ID,
+        "SensorNums": "2,4,9,26",  # 2=Rain(in), 4=AirTemp(F), 9=Wind(mph), 26=SolarRad(W/m2)
+        "dur_code": "H",
+        "Start": start_date,
+        "End": end_date,
+    })
+        url = f"https://cdec.water.ca.gov/dynamicapp/req/CSVDataServlet?{params}"
+    req = Request(url, headers={"User-Agent": "DryCreekDashboard/1.0"})
+    with urlopen(req, timeout=10) as resp:
+        text = resp.read().decode("utf-8", errors="ignore")
+        by_time = {}
+    for row in csv.DictReader(io.StringIO(text)):
+        dt_str = (row.get("DATE TIME") or "").strip()
+        val_str = (row.get("VALUE") or "").strip()
+        snum = (row.get("SENSOR_NUMBER") or "").strip()
+        if not dt_str or val_str in ("", "---", "-9999", "ART"):
+            continue
+        try:
+            ts = datetime.strptime(dt_str, "%Y%m%d %H%M")
+            val = float(val_str)
+        except ValueError:
+            continue
+        rec = by_time.setdefault(ts, {"Time": ts})
+        if snum == "4":
+            rec["Air Temp (°C)"] = round((val - 32.0) * 5.0 / 9.0, 1)
+            rec["Air Temp (°F)"] = round(val, 1)
+        elif snum == "26":
+            rec["Solar Radiation (W/m²)"] = round(val, 1)
+        elif snum == "9":
+            rec["Wind Speed (mph)"] = round(val, 1)
+            rec["Wind Speed (m/s)"] = round(val * 0.44704, 1)
+        elif snum == "2":
+            rec["Rain Accum (in)"] = val
+        df = pd.DataFrame(by_time.values())
+        if df.empty:
+        return df, None
+    df = df.sort_values("Time").reset_index(drop=True)
+
+    
+    rain_24h = None
+    if "Rain Accum (in)" in df.columns:
+        rain_window = df.tail(25)["Rain Accum (in)"].dropna()
+        if len(rain_window) >= 2:
+            rain_24h = round(float(rain_window.diff().clip(lower=0).sum()), 2)
+
+    return df.tail(24).reset_index(drop=True), rain_24h
+
+        
+    
+    
+@st.cache_data(ttl=1200)
 #if "active_tab" not in st.session_state:
     #st.session_state.active_tab=0
 # --- Data Processing ---
@@ -641,7 +704,7 @@ if selected_tab=="Overview":
 
 
 # 3. Render map with timestamped accumulation overlay + your 3 creek sites
-    m = folium.Map(location=[38.75, -121.26], zoom_start=13)
+    m = folium.Map(location=[38.815, -121.265], zoom_start=11)
 
 
 
@@ -655,7 +718,41 @@ if selected_tab=="Overview":
             tooltip=f"{row['label']} status: {row['health_status']}",
             fill_opacity=0.8,
         ).add_to(m)
+    cdec_df, rain_24h = pd.DataFrame(), None
+    try:
+        cdec_df, rain_24h = fetch_cdec_24h()
+    except Exception as e:
+        st.caption(f"Live CA DWR CDEC weather temporarily unavailable ({e}).")
 
+    def _latest_val(df, col):
+        if col not in df.columns:
+            return None
+        s = df[col].dropna()
+        return s.iloc[-1] if not s.empty else None
+
+    if not cdec_df.empty:
+        air_c = _latest_val(cdec_df, "Air Temp (°C)")
+        air_f = _latest_val(cdec_df, "Air Temp (°F)")
+        sol_w = _latest_val(cdec_df, "Solar Radiation (W/m²)")
+        wnd_ms = _latest_val(cdec_df, "Wind Speed (m/s)")
+        wnd_mph = _latest_val(cdec_df, "Wind Speed (mph)")
+        updated_str = cdec_df["Time"].iloc[-1].strftime("%b %d, %I:%M %p")
+        wx_tip = (
+            f"<b>CA DWR CDEC {CDEC_STATION_ID} — Lincoln (Live Weather)</b><br/>"
+            f"Updated: {updated_str} PT<br/>"
+            f"Air Temp: {f'{air_c:.1f} °C ({air_f:.0f} °F)' if air_c is not None else 'N/A'}<br/>"
+            f"Solar Radiation: {f'{sol_w:.0f} W/m²' if sol_w is not None else 'N/A'}<br/>"
+            f"Wind Speed: {f'{wnd_ms:.1f} m/s ({wnd_mph:.0f} mph)' if wnd_ms is not None else 'N/A'}<br/>"
+            f"24h Rainfall: {f'{rain_24h:.2f} in' if rain_24h is not None else 'N/A'}"
+        )
+    else:
+        wx_tip = f"<b>CA DWR CDEC {CDEC_STATION_ID} — Lincoln Weather Station</b><br/>Live feed temporarily unavailable."
+
+    folium.Marker(
+        location=[CDEC_LAT, CDEC_LON],
+        tooltip=wx_tip,
+        icon=folium.Icon(color="blue", icon="cloud", prefix="fa"),
+    ).add_to(m)
     folium.LayerControl().add_to(m)
     map_out = st_folium(m, height=400, width=700, )
 
@@ -672,7 +769,30 @@ if selected_tab=="Overview":
             st.session_state.deep_dive_site = match.iloc[0]["site"]
             st.session_state.scroll_to_top = True
             st.rerun()
-    st.caption("Click a sampling site to see its charts. Green = latest sample healthy, red = something needs attention, gray = reference point (not sampled).")
+    st.caption("Click a sampling site to see its charts. Green = latest sample healthy, red = something needs attention, blue cloud = live CA DWR weather station.")
+
+    if not cdec_df.empty:
+        st.subheader("Live Local Weather & 24-Hour History (CA DWR CDEC — Lincoln LCN)")
+        st.caption(
+            "Live hourly sensors from CA DWR CDEC station LCN (Lincoln, Placer Co. — 8.9 mi N, elev. 200 ft; CAL FIRE RAWS). "
+            "Solar radiation and air temperature drive daily creek warming and photosynthesis-driven DO swings; "
+            "wind increases surface aeration, and 24-hour rainfall helps explain storm-runoff turbidity spikes."
+        )
+        w1, w2, w3, w4 = st.columns(4)
+        w1.metric("Air Temperature", f"{air_c:.1f} °C ({air_f:.0f} °F)" if air_c is not None else "N/A")
+        w2.metric("Solar Radiation", f"{sol_w:.0f} W/m²" if sol_w is not None else "N/A")
+        w3.metric("Wind Speed", f"{wnd_ms:.1f} m/s ({wnd_mph:.0f} mph)" if wnd_ms is not None else "N/A")
+        w4.metric("24h Rainfall", f"{rain_24h:.2f} in" if rain_24h is not None else "N/A")
+
+        wc1, wc2 = st.columns(2)
+        with wc1:
+            if "Air Temp (°C)" in cdec_df.columns and cdec_df["Air Temp (°C)"].notna().any():
+                fig_air = px.line(cdec_df, x="Time", y="Air Temp (°C)", markers=True, title="Last 24h Air Temperature (°C)")
+                st.plotly_chart(fig_air, use_container_width=True)
+        with wc2:
+            if "Solar Radiation (W/m²)" in cdec_df.columns and cdec_df["Solar Radiation (W/m²)"].notna().any():
+                fig_sol = px.line(cdec_df, x="Time", y="Solar Radiation (W/m²)", markers=True, title="Last 24h Solar Radiation (W/m²)")
+                st.plotly_chart(fig_sol, use_container_width=True)
 
     
 
