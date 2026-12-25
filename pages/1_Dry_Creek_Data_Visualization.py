@@ -52,7 +52,7 @@ st.markdown(
 CDEC_STATION_ID = "LCN"  # Lincoln (Placer Co., CAL FIRE RAWS via CA DWR CDEC) — 8.9 mi N of Dry Creek
 CDEC_LAT, CDEC_LON = 38.882000, -121.272000
 def fetch_cdec_24h():
-        """Fetch last 24 hours of hourly weather from CA DWR CDEC station LCN (no API key required)."""
+    """Fetch last 24 hours of hourly weather from CA DWR CDEC station LCN (no API key required)."""
     now_pt = datetime.now(ZoneInfo("America/Los_Angeles"))
     start_date = (now_pt - timedelta(days=2)).strftime("%Y-%m-%d")
     end_date = (now_pt + timedelta(days=1)).strftime("%Y-%m-%d")
