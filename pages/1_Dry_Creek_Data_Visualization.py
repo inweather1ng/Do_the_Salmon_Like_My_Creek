@@ -63,7 +63,7 @@ def fetch_cdec_24h():
         "Start": start_date,
         "End": end_date,
     })
-        url = f"https://cdec.water.ca.gov/dynamicapp/req/CSVDataServlet?{params}"
+    url = f"https://cdec.water.ca.gov/dynamicapp/req/CSVDataServlet?{params}"
     req = Request(url, headers={"User-Agent": "DryCreekDashboard/1.0"})
     with urlopen(req, timeout=10) as resp:
         text = resp.read().decode("utf-8", errors="ignore")
