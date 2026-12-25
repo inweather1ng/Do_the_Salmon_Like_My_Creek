@@ -91,7 +91,7 @@ def fetch_cdec_24h():
         elif snum == "2":
             rec["Rain Accum (in)"] = val
         df = pd.DataFrame(by_time.values())
-        if df.empty:
+    if df.empty:
         return df, None
     df = df.sort_values("Time").reset_index(drop=True)
 
