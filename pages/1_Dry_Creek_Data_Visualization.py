@@ -57,7 +57,7 @@ def fetch_open_meteo():
     params=urlencode({"latitude":WLAT,"longitude":WLON,"hourly":
                       "temperature_2m,shortwave_radiation,wind_speed_10m,uv_index,precipitation",
                       "wind_speed_unit":"mph",
-                      "precipitation_unit":"in",
+                      "precipitation_unit":"inch",
                       "timezone":"America/Los_Angeles",
                       "past_days":1,
                       "forecast_days":1,
@@ -65,18 +65,18 @@ def fetch_open_meteo():
     url=f"https://api.open-meteo.com/v1/forecast?{params}"
     req=Request(url,headers={"User-Agent":"DryCreekDashboard/1.0"})
     with urlopen(req,timeout=10) as resp:
-        data=json.loads(resp.read().decode("utf-8")
+        data=json.loads(resp.read().decode("utf-8"))
     hourly=data.get("hourly",{})
-    times=data.get("time",[])
-    temps=data.get("temperature_2m",[])
-    sols=hourly.get("shortwave-radiation",[])
+    times=hourly.get("time",[])
+    temps=hourly.get("temperature_2m",[])
+    sols=hourly.get("shortwave_radiation",[])
     winds=hourly.get("wind_speed_10m",[])
     uvs = hourly.get("uv_index",[])
     rains=hourly.get("precipitation",[])
     now_pt = datetime.now(ZoneInfo("America/Los_Angeles")).replace(tzinfo=None)
     rows=[]
     for t_str,tc,sol,wms,uv,rain in zip(times,temps,sols,winds,uvs,rains):
-        ts.datetime.fromisoformat(t_str)
+        ts=datetime.fromisoformat(t_str)
         if ts>now_pt:
             continue
         rows.append({
@@ -87,12 +87,12 @@ def fetch_open_meteo():
             "UV index":round(uv,1) if uv is not None else None,
             "Precipitation":rain if rain is not None else 0.0
         })
-        df=pd.DataFrame(rows)
-        if df.empty:
-            return df,None
-        df=df.sort_values("Time").tail(24).reset_index(drop=True)
-        rain_24h=round(float(df["Rain (in)"].sum(),2))
-        return df,rain24h
+    df=pd.DataFrame(rows)
+    if df.empty:
+        return df,None
+    df=df.sort_values("Time").tail(24).reset_index(drop=True)
+    rain_24h=round(float(df["Precipitation"].sum()),2)
+    return df,rain_24h
             
         
         
@@ -720,7 +720,7 @@ if selected_tab=="Overview":
     def _latest_val(df,col):
         if col not in df.columns:
             return None
-        s=df[col[.dropna()
+        s=df[col].dropna()
         return s.iloc[-1] if not s.empty else None
     if not wx_df.empty:
         air_c=_latest_val(wx_df,"Air Temp(C)")
@@ -734,8 +734,8 @@ if selected_tab=="Overview":
             f"Air Temp: {f'{air_c:.1f} C' if air_c is not None else 'N/A'}<br/>"
             f"Solar Radiation: {f'{sol_w:.0f}' if sol_w is not None else 'N/A'}<br/>"
             f"UV index: {f'{uv_idx:.0f}' if uv_idx is not None else 'N/A'}<br/>"
-            f" Wind speed: {f'{wind_mph:.1f}' if wind_mph is not None else "N/A"}<br/>"
-            f"24Hr Rainfall: {f'{rain_24h}' if rain_24h is not None else "N/A"}<br/>"
+            f"Wind speed: {f'{wind_mph:.1f}' if wind_mph is not None else 'N/A'}<br/>"
+            f"24Hr Rainfall: {f'{rain_24h}' if rain_24h is not None else 'N/A'}<br/>"
             
         )
     
@@ -779,11 +779,11 @@ if selected_tab=="Overview":
         wc1,wc2 = st.columns(2)
         with wc1:
             if "Air Temp(C)" in wx_df.columns and wx_df['Air Temp(C)'].notna().any():
-                fig_air = px.line(wx_df,x="Time",y="Air Temp(C)",markers=True,color="brown")
+                fig_air = px.line(wx_df,x="Time",y="Air Temp(C)",markers=True,)
                 st.plotly_chart(fig_air)
         with wc2:
             if "Solar Radiation" in wx_df.columns and wx_df['Solar Radiation'].notna().any():
-                fig_solar = px.line(wx_df,x="Time",y="Solar Radiation",markers=True,color="orange")
+                fig_solar = px.line(wx_df,x="Time",y="Solar Radiation",markers=True,)
                 st.plotly_chart(fig_solar)
         
      
