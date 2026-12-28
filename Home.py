@@ -54,10 +54,8 @@ if "dry creek" in st.session_state and "miners ravine" in st.session_state and "
         c4.metric("Turbidity", f"{latest['Turbidity']} NTU", "Clear < 10" if latest["Turbidity"] <= 10 else ("Cloudy (10-50 NTU)" if latest["Turbidity"] <= 50 else "High > 50 NTU"), delta_color="normal" if latest["Turbidity"] <= 10 else ("off" if latest["Turbidity"] <= 50 else "inverse"))
         c5.metric("Water Temp", f"{latest['Water Temp']} °C", "Unhealthy" if latest['Water Temp']>21 else("Stressful" if latest['Water Temp']>18 else("Healthy for Adult salmon" if latest['Water Temp']>16 else("Healthy for juveniles" if latest['Water Temp']>14 else("Healthy For Salmon Spawning" if latest['Water Temp']>13 else("Healthy for Salmon Egg Incubation"))))))
         st.page_link("pages/1_Dry_Creek_Data_Visualization.py", label="Click here to view full charts & tabs →")
-with st.container(border=True,width="content"):
-    st.header(":red[Demo Alert!]",divider="blue")
-    st.write("# Can't get enough salmon facts and their :blue[Amazing] life? Come to the :blue[Effie Yeaw Nature center] this December for a Salmon talk and live demo of this app")
-    st.link_button(label="More info here",url="https://www.effieyeawnature.org/event-details/do-the-salmon-like-my-stream")
+st.container(border=True,width="content")
+
 
 if os.path.exists("salmon_creek.mp4"):
     st.subheader("🐟  Chinook Salmon are here! Spotted on Nov 15th 2026 swimming upstream by Saugstead park. Welcome Home!!")
