@@ -729,13 +729,13 @@ if selected_tab=="Overview":
         uv_idx=_latest_val(wx_df,"UV index")
         updated_str=wx_df['Time'].iloc[-1].strftime("%b %d, %I:%M %p")
         wx_tip=(
-            f"<b>Roseville Dry Creek live weather FOrecast(Open-Meteo)</b><br/>"
-            f"Updated: {updated_str}"
-            f"Air Temp: {f'{air_c:.1f} C' if air_c is not None else 'N/A'}<br/>"
-            f"Solar Radiation: {f'{sol_w:.0f}' if sol_w is not None else 'N/A'}<br/>"
+            f"<b>Live Dry Creek watershed weather conditions(Open-Meteo)</b><br/>"
+            f"Updated: {updated_str}<br/>"
+            f"Air Temperature: {f'{air_c:.1f} C' if air_c is not None else 'N/A'} Degrees Celsius <br/>"
+            f"Solar Radiation: {f'{sol_w:.0f}' if sol_w is not None else 'N/A'} W/m^2<br/>"
             f"UV index: {f'{uv_idx:.0f}' if uv_idx is not None else 'N/A'}<br/>"
-            f"Wind speed: {f'{wind_mph:.1f}' if wind_mph is not None else 'N/A'}<br/>"
-            f"24Hr Rainfall: {f'{rain_24h}' if rain_24h is not None else 'N/A'}<br/>"
+            f"Wind speed: {f'{wind_mph:.1f}' if wind_mph is not None else 'N/A'} MPH<br/>"
+            f"24Hr Rainfall: {f'{rain_24h}' if rain_24h is not None else 'N/A'} Inches<br/>"
             
         )
     
@@ -772,17 +772,17 @@ if selected_tab=="Overview":
         st.caption("Live hourly modeled weather for Dry Creek watersjed in roseville at 38.749 North 121.265 west.")
         w1,w2,w3,w4,w5 = st.columns(5)
         w1.metric("Air Temperature",f"{air_c:.1f} C" if air_c is not None else "N/A")
-        w2.metric("Solar Radiation",f"{sol_w:.0f}" if sol_w is not None else "N/A")
+        w2.metric("Solar Radiation",f"{sol_w:.0f} W/m^2" if sol_w is not None else "N/A")
         w3.metric("UV Index",f"{uv_idx:.1f}" if uv_idx is not None else "N/A")
-        w4.metric("Wind Speed",f"{wind_mph:.1f}" if wind_mph is not None else "N/A")
-        w5.metric("24hr Rainfall",f"{rain_24h:.2f}" if rain_24h is not None else "N/A")
+        w4.metric("Wind Speed",f"{wind_mph:.1f} MPH" if wind_mph is not None else "N/A")
+        w5.metric("24hr Rainfall",f"{rain_24h:.2f} inches" if rain_24h is not None else "N/A")
         wc1,wc2 = st.columns(2)
         with wc1:
             if "Air Temp(C)" in wx_df.columns and wx_df['Air Temp(C)'].notna().any():
                 fig_air = px.line(wx_df,x="Time",y="Air Temp(C)",markers=True,)
                 st.plotly_chart(fig_air)
         with wc2:
-            if "Solar Radiation" in wx_df.columns and wx_df['Solar Radiation'].notna().any():
+            if "Solar Radiation(W/m^2)" in wx_df.columns and wx_df['Solar Radiation'].notna().any():
                 fig_solar = px.line(wx_df,x="Time",y="Solar Radiation",markers=True,)
                 st.plotly_chart(fig_solar)
         
